@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Shipment extends Model
 {
@@ -85,5 +86,21 @@ class Shipment extends Model
     public function items(): HasMany
     {
         return $this->hasMany(ShipmentItem::class, 'shipment_id');
+    }
+
+    /**
+     * Seluruh riwayat timeline perjalanan diurutkan dari yang terlama ke terbaru (Kronologis).
+     */
+    public function trackingEvents(): HasMany
+    {
+        return $this->hasMany(TrackingEvent::class, 'shipment_id')->orderBy('occurred_at', 'asc');
+    }
+
+    /**
+     * Posisi event tracking paling mutakhir (Current Location & Status).
+     */
+    public function latestTrackingEvent(): HasOne
+    {
+        return $this->hasOne(TrackingEvent::class, 'shipment_id')->latestOfMany('occurred_at');
     }
 }
