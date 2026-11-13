@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\ShipmentController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -10,12 +11,11 @@ use Illuminate\Support\Facades\Route;
 |--------------------------------------------------------------------------
 */
 
-// Redirect halaman depan langsung ke login / dashboard
 Route::get('/', function () {
     return redirect()->route('login');
 });
 
-// Autentikasi Publik (Guest Only)
+// Autentikasi Publik
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
     Route::post('/login', [AuthController::class, 'login']);
@@ -23,16 +23,14 @@ Route::middleware('guest')->group(function () {
     Route::post('/register', [AuthController::class, 'register']);
 });
 
-// Logout (Hanya User Terotentikasi)
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout')->middleware('auth');
 
 // Halaman Terotentikasi
 Route::middleware('auth')->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
-    Route::get('/shipments', function () {
-        return redirect()->route('dashboard'); // Sementara redirect ke dashboard sebelum Langkah 18
-    })->name('shipments.index');
+    // Modul Shipments
+    Route::get('/shipments', [ShipmentController::class, 'index'])->name('shipments.index');
 
     Route::get('/audit-logs', function () {
         return "Halaman Audit Logs";
