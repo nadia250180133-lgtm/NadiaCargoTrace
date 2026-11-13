@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\DashboardController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -25,17 +26,15 @@ Route::middleware('guest')->group(function () {
 // Logout (Hanya User Terotentikasi)
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout')->middleware('auth');
 
-// Halaman Sementara Dashboard (Akan kita buat lengkap di Langkah 17)
+// Halaman Terotentikasi
 Route::middleware('auth')->group(function () {
-    Route::get('/dashboard', function () {
-        return view('dashboard.index');
-    })->name('dashboard');
+    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
     Route::get('/shipments', function () {
-        return "Halaman Shipments (Segera Hadir)";
+        return redirect()->route('dashboard'); // Sementara redirect ke dashboard sebelum Langkah 18
     })->name('shipments.index');
 
     Route::get('/audit-logs', function () {
-        return "Halaman Audit Logs (Segera Hadir)";
+        return "Halaman Audit Logs";
     })->name('audit-logs.index')->middleware('role:admin');
 });

@@ -10,7 +10,7 @@ use App\Models\TrackingEvent;
 use App\Models\User;
 use Carbon\Carbon;
 use DomainException;
-use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 
@@ -138,9 +138,9 @@ class ShipmentService
                 'status' => 'CREATED',
                 'occurred_at' => Carbon::now(),
                 'location_id' => $shipment->origin_id,
-                'location_name' => $shipment->origin->name ?? 'Origin Port',
-                'latitude' => $shipment->origin->latitude ?? null,
-                'longitude' => $shipment->origin->longitude ?? null,
+                'location_name' => $shipment->origin ? $shipment->origin->name : 'Origin Port',
+                'latitude' => $shipment->origin ? $shipment->origin->latitude : null,
+                'longitude' => $shipment->origin ? $shipment->origin->longitude : null,
                 'description' => 'Shipment booking created in NadiaCargoTrace system.',
                 'is_exception' => false,
             ]);
@@ -211,8 +211,12 @@ class ShipmentService
 
         $query->orderBy($sortBy, $sortDirection);
 
-        // 8. Server-Side Pagination
-        return $query->paginate($perPage)->withQueryString();
+        // 8. Server-Side Pagination dengan penambahan filter parameter query
+        /** @var \Illuminate\Pagination\LengthAwarePaginator $paginator */
+        $paginator = $query->paginate($perPage);
+        $paginator->appends($filters);
+
+        return $paginator;
     }
 
     /**
