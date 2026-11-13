@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\AuditLogController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ShipmentController;
 use Illuminate\Support\Facades\Route;
@@ -39,8 +40,6 @@ Route::middleware('auth')->group(function () {
         Route::patch('/exceptions/{id}/resolve', [ShipmentController::class, 'resolveException'])->name('exceptions.resolve');
     });
 
-    // Audit Logs (Khusus Admin - Slide 5)
-    Route::get('/audit-logs', function () {
-        return "Halaman Audit Logs";
-    })->name('audit-logs.index')->middleware('role:admin');
+    // Audit Logs (Khusus Admin - Slide 5 & 10)
+    Route::get('/audit-logs', [AuditLogController::class, 'index'])->name('audit-logs.index')->middleware('role:admin');
 });
