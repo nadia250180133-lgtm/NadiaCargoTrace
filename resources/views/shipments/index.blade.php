@@ -148,9 +148,9 @@
                             </span>
                         </td>
 
-                        <!-- Action -->
+                        <!-- Action Link ke shipments.show -->
                         <td class="px-6 py-4 text-center">
-                            <a href="#" class="inline-flex items-center px-3 py-1.5 rounded-lg text-xs font-semibold bg-brand-50 text-brand-700 hover:bg-brand-100 transition border border-brand-200">
+                            <a href="{{ route('shipments.show', $shipment->id) }}" class="inline-flex items-center px-3 py-1.5 rounded-lg text-xs font-semibold bg-brand-50 text-brand-700 hover:bg-brand-100 transition border border-brand-200">
                                 <span>Track</span>
                                 <i class="fa-solid fa-arrow-right ml-1 text-[10px]"></i>
                             </a>
