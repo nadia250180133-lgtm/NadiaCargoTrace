@@ -89,7 +89,7 @@ class Shipment extends Model
     }
 
     /**
-     * Seluruh riwayat timeline perjalanan diurutkan dari yang terlama ke terbaru (Kronologis).
+     * Seluruh riwayat timeline perjalanan (Kronologis).
      */
     public function trackingEvents(): HasMany
     {
@@ -97,10 +97,26 @@ class Shipment extends Model
     }
 
     /**
-     * Posisi event tracking paling mutakhir (Current Location & Status).
+     * Posisi event tracking paling mutakhir (Current Location).
      */
     public function latestTrackingEvent(): HasOne
     {
         return $this->hasOne(TrackingEvent::class, 'shipment_id')->latestOfMany('occurred_at');
+    }
+
+    /**
+     * Seluruh riwayat kendala/gangguan (Exceptions) pada pengiriman ini.
+     */
+    public function exceptions(): HasMany
+    {
+        return $this->hasMany(ShipmentException::class, 'shipment_id');
+    }
+
+    /**
+     * Gangguan yang masih aktif / belum selesai (OPEN / INVESTIGATING).
+     */
+    public function openExceptions(): HasMany
+    {
+        return $this->hasMany(ShipmentException::class, 'shipment_id')->where('status', '!=', 'RESOLVED');
     }
 }
