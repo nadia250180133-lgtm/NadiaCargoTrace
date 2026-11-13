@@ -159,14 +159,21 @@
                     </div>
                     <h3 class="font-bold text-slate-800 text-sm">Chronological Tracking Timeline</h3>
                 </div>
-                <span class="text-xs text-slate-400">Append-Only Event Sourcing</span>
+
+                @if(!Auth::user()->isCustomer() && $shipment->current_status !== 'DELIVERED')
+                <!-- Tombol Tambah Tracking Event -->
+                <button type="button" onclick="document.getElementById('modal-add-tracking').classList.remove('hidden')"
+                    class="bg-brand-50 hover:bg-brand-100 text-brand-700 border border-brand-200 px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center space-x-1">
+                    <i class="fa-solid fa-plus text-[10px]"></i>
+                    <span>Add Tracking Event</span>
+                </button>
+                @endif
             </div>
 
             <!-- Timeline Items -->
             <div class="relative border-l-2 border-slate-200 ml-4 space-y-6">
                 @forelse($timeline as $event)
                 <div class="relative pl-6">
-                    <!-- Icon Marker on Timeline -->
                     <div class="absolute -left-2.5 top-1 w-5 h-5 rounded-full border-2 border-white flex items-center justify-center text-[9px] text-white shadow-sm
                         {{ $event->is_exception ? 'bg-rose-500' : ($event->status === 'DELIVERED' ? 'bg-emerald-500' : 'bg-brand-600') }}">
                         @if($event->is_exception)
@@ -217,10 +224,23 @@
                         </span>
                     </div>
                     <p class="text-slate-600 mb-2">{{ $exc->description }}</p>
-                    <div class="text-[10px] text-slate-400 border-t border-slate-100 pt-1.5 flex justify-between">
+                    <div class="text-[10px] text-slate-400 border-t border-slate-100 pt-1.5 flex justify-between items-center">
                         <span>Severity: <b>{{ $exc->severity }}</b></span>
                         <span>Detected: {{ $exc->detected_at->format('d M H:i') }}</span>
                     </div>
+
+                    @if($exc->status !== 'RESOLVED' && !Auth::user()->isCustomer())
+                    <!-- Form Selesaikan Exception untuk Operator (Slide 8 & 23) -->
+                    <form action="{{ route('exceptions.resolve', $exc->id) }}" method="POST" class="mt-3 pt-2 border-t border-rose-100">
+                        @csrf
+                        @method('PATCH')
+                        <input type="text" name="resolution_notes" required placeholder="Catatan penyelesaian (e.g. Cleared by Customs)..."
+                            class="w-full text-xs px-2.5 py-1.5 rounded-lg border border-slate-200 mb-1.5 focus:border-brand-500 outline-none">
+                        <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-1 rounded-lg text-[11px] transition">
+                            <i class="fa-solid fa-check mr-1"></i> Resolve Exception
+                        </button>
+                    </form>
+                    @endif
                 </div>
                 @endforeach
             </div>
@@ -255,6 +275,78 @@
         </div>
     </div>
 </div>
+
+<!-- MODAL TAMBAH TRACKING EVENT (Khusus Operator / Admin) -->
+@if(!Auth::user()->isCustomer())
+<div id="modal-add-tracking" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center hidden p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-100">
+        <div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
+            <h3 class="font-bold text-slate-900 text-sm flex items-center gap-1.5">
+                <i class="fa-solid fa-location-crosshairs text-brand-600"></i> Record Tracking Event
+            </h3>
+            <button type="button" onclick="document.getElementById('modal-add-tracking').classList.add('hidden')" class="text-slate-400 hover:text-slate-600">
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+        </div>
+
+        <form action="{{ route('shipments.tracking.store', $shipment->id) }}" method="POST" class="space-y-4">
+            @csrf
+            <div>
+                <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Status Perjalanan</label>
+                <select name="status" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs focus:border-brand-500 outline-none">
+                    <option value="IN_TRANSIT">IN_TRANSIT (Vessel Underway)</option>
+                    <option value="CUSTOMS_HOLD">CUSTOMS_HOLD (Inspection Area)</option>
+                    <option value="DELIVERED">DELIVERED (Final Discharge)</option>
+                </select>
+            </div>
+
+            <div>
+                <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Titik Lokasi / Terminal</label>
+                <input type="text" name="location_name" required placeholder="Contoh: Port of Rotterdam Terminal 2"
+                    class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs focus:border-brand-500 outline-none">
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Latitude</label>
+                    <input type="number" step="0.0000001" name="latitude" placeholder="e.g. 51.9554"
+                        class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs focus:border-brand-500 outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Longitude</label>
+                    <input type="number" step="0.0000001" name="longitude" placeholder="e.g. 4.1431"
+                        class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs focus:border-brand-500 outline-none">
+                </div>
+            </div>
+
+            <div>
+                <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Waktu Kejadian (Occurred At)</label>
+                <input type="datetime-local" name="occurred_at" required value="{{ date('Y-m-d\TH:i') }}"
+                    class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs focus:border-brand-500 outline-none">
+            </div>
+
+            <div>
+                <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Keterangan / Deskripsi Operasional</label>
+                <textarea name="description" rows="2" required placeholder="Deskripsi pergerakan kapal, kondisi kargo, atau catatan pelabuhan..."
+                    class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs focus:border-brand-500 outline-none"></textarea>
+            </div>
+
+            <div class="flex items-center space-x-2">
+                <input type="checkbox" name="is_exception" value="1" id="is_exception" class="rounded text-rose-600 border-slate-300">
+                <label for="is_exception" class="text-xs text-rose-600 font-bold cursor-pointer">Tandai sebagai Insiden Darurat (Exception Alert)</label>
+            </div>
+
+            <div class="flex justify-end space-x-2 pt-2 border-t border-slate-100">
+                <button type="button" onclick="document.getElementById('modal-add-tracking').classList.add('hidden')"
+                    class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-500 hover:bg-slate-100">Batal</button>
+                <button type="submit" class="bg-brand-700 hover:bg-brand-800 text-white px-5 py-2 rounded-xl text-xs font-semibold shadow-sm">
+                    Simpan Event
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+@endif
 
 {{-- PENAMPUNG DATA JSON MURNI UNTUK LEAFLET ROUTE & POLYLINES --}}
 <script type="application/json" id="data-shipment-map">{!! $mapDataJson !!}</script>
@@ -314,7 +406,7 @@
             });
         }
 
-        // 3. Destination Marker (Red / Flag)
+        // 3. Destination Marker (Purple)
         if (mapData.destination && mapData.destination.lat && mapData.destination.lng) {
             const destCoord = [mapData.destination.lat, mapData.destination.lng];
             routeCoordinates.push(destCoord);
@@ -335,11 +427,10 @@
                 color: '#0284c7',
                 weight: 3,
                 opacity: 0.8,
-                dashArray: '6, 8', // Garis putus-putus rute maritim
+                dashArray: '6, 8',
                 smoothFactor: 1
             }).addTo(map);
 
-            // Auto-zoom agar seluruh rute muat pas di layar
             map.fitBounds(polyline.getBounds(), { padding: [40, 40] });
         }
     });

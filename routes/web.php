@@ -25,13 +25,19 @@ Route::middleware('guest')->group(function () {
 
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout')->middleware('auth');
 
-// Halaman Terotentikasi
+// Halaman Terotentikasi Umum (Semua Role)
 Route::middleware('auth')->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
-
-    // Modul Shipments
     Route::get('/shipments', [ShipmentController::class, 'index'])->name('shipments.index');
     Route::get('/shipments/{id}', [ShipmentController::class, 'show'])->name('shipments.show');
+
+    // Rute Operasional Khusus (Admin & Operator - Slide 5)
+    Route::middleware('role:admin,operator')->group(function () {
+        Route::get('/shipments-create', [ShipmentController::class, 'create'])->name('shipments.create');
+        Route::post('/shipments', [ShipmentController::class, 'store'])->name('shipments.store');
+        Route::post('/shipments/{id}/tracking', [ShipmentController::class, 'addTrackingEvent'])->name('shipments.tracking.store');
+        Route::patch('/exceptions/{id}/resolve', [ShipmentController::class, 'resolveException'])->name('exceptions.resolve');
+    });
 
     // Audit Logs (Khusus Admin - Slide 5)
     Route::get('/audit-logs', function () {

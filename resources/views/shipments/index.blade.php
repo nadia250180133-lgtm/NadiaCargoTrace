@@ -17,7 +17,7 @@
 
         @if(!Auth::user()->isCustomer())
         <div>
-            <a href="#" class="inline-flex items-center space-x-2 bg-brand-700 hover:bg-brand-800 text-white px-4 py-2.5 rounded-xl text-sm font-semibold transition shadow-md shadow-brand-700/20">
+            <a href="{{ route('shipments.create') }}" class="inline-flex items-center space-x-2 bg-brand-700 hover:bg-brand-800 text-white px-4 py-2.5 rounded-xl text-sm font-semibold transition shadow-md shadow-brand-700/20">
                 <i class="fa-solid fa-plus"></i>
                 <span>New Consignment</span>
             </a>
