@@ -1,6 +1,8 @@
 @extends('layouts.app')
 
 @section('title', 'Shipment ' . $shipment->shipment_number)
+@section('page_title', 'Consignment ' . $shipment->shipment_number)
+@section('page_subtitle', 'Live tracking manifest, waypoint telemetry, and cargo incident log')
 
 @section('content')
 <div class="space-y-6">

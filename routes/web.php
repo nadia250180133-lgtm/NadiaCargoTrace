@@ -2,13 +2,18 @@
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\AuditLogController;
+use App\Http\Controllers\CarrierController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\ExceptionController;
+use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\ReportController;
 use App\Http\Controllers\ShipmentController;
+use App\Http\Controllers\TrackingController;
 use Illuminate\Support\Facades\Route;
 
 /*
 |--------------------------------------------------------------------------
-| Web Routes - NadiaCargoTrace
+| Web Routes - NadiaCargoTrace (Global Shipment Visibility Platform)
 |--------------------------------------------------------------------------
 */
 
@@ -26,20 +31,40 @@ Route::middleware('guest')->group(function () {
 
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout')->middleware('auth');
 
-// Halaman Terotentikasi Umum (Semua Role)
+// Halaman Terotentikasi Umum (Admin, Operator, Customer)
 Route::middleware('auth')->group(function () {
+    // 1. Dashboard
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+
+    // 2. Shipments Directory
     Route::get('/shipments', [ShipmentController::class, 'index'])->name('shipments.index');
+    Route::get('/shipments-export', [ReportController::class, 'exportCsv'])->name('shipments.export');
     Route::get('/shipments/{id}', [ShipmentController::class, 'show'])->name('shipments.show');
 
-    // Rute Operasional Khusus (Admin & Operator - Slide 5)
+    // 3. Live Tracking
+    Route::get('/tracking', [TrackingController::class, 'index'])->name('tracking.index');
+
+    // 4. Exceptions Management
+    Route::get('/exceptions', [ExceptionController::class, 'index'])->name('exceptions.index');
+
+    // 5. Carriers Management
+    Route::get('/carriers', [CarrierController::class, 'index'])->name('carriers.index');
+
+    // 6. Reports & Export
+    Route::get('/reports', [ReportController::class, 'index'])->name('reports.index');
+    Route::get('/reports/export', [ReportController::class, 'exportCsv'])->name('reports.export');
+
+    // In-App Notifications
+    Route::post('/notifications/mark-all-read', [NotificationController::class, 'markAllAsRead'])->name('notifications.markAllRead');
+
+    // Rute Operasional Khusus (Admin & Operator)
     Route::middleware('role:admin,operator')->group(function () {
         Route::get('/shipments-create', [ShipmentController::class, 'create'])->name('shipments.create');
         Route::post('/shipments', [ShipmentController::class, 'store'])->name('shipments.store');
         Route::post('/shipments/{id}/tracking', [ShipmentController::class, 'addTrackingEvent'])->name('shipments.tracking.store');
-        Route::patch('/exceptions/{id}/resolve', [ShipmentController::class, 'resolveException'])->name('exceptions.resolve');
+        Route::patch('/exceptions/{id}/resolve', [ExceptionController::class, 'resolve'])->name('exceptions.resolve');
     });
 
-    // Audit Logs (Khusus Admin - Slide 5 & 10)
+    // 7. Audit Logs (Khusus Admin)
     Route::get('/audit-logs', [AuditLogController::class, 'index'])->name('audit-logs.index')->middleware('role:admin');
 });

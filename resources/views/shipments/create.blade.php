@@ -1,6 +1,8 @@
 @extends('layouts.app')
 
 @section('title', 'Create New Consignment')
+@section('page_title', 'Register New Consignment')
+@section('page_subtitle', 'Initialize cargo booking, carrier allocation, and customs manifest')
 
 @section('content')
 <div class="max-w-4xl mx-auto space-y-6">

@@ -1,6 +1,8 @@
 @extends('layouts.app')
 
 @section('title', 'System Audit Trail')
+@section('page_title', 'Security & Operational Audit Logs')
+@section('page_subtitle', 'Tamper-evident system activity trail, forensic actors tracking, and delta changes')
 
 @section('content')
 <div class="space-y-6">
