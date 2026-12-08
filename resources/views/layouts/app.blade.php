@@ -135,6 +135,26 @@
                         <span>Reports</span>
                     </a>
 
+                    <div class="pt-4 px-3 pb-2 text-[10px] font-bold uppercase tracking-wider text-slate-400">Global Intelligence</div>
+
+                    <!-- Currency FX -->
+                    <a href="{{ route('currency-fx.index') }}" class="flex items-center space-x-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all duration-150 {{ request()->routeIs('currency-fx.*') ? 'bg-blue-600 text-white shadow-md shadow-blue-600/30' : 'text-slate-400 hover:text-white hover:bg-navy-800' }}">
+                        <i class="fa-solid fa-coins w-4 text-center {{ request()->routeIs('currency-fx.*') ? 'text-white' : 'text-slate-400' }}"></i>
+                        <span>Currency FX</span>
+                    </a>
+
+                    <!-- Location Weather -->
+                    <a href="{{ route('location-weather.index') }}" class="flex items-center space-x-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all duration-150 {{ request()->routeIs('location-weather.*') ? 'bg-blue-600 text-white shadow-md shadow-blue-600/30' : 'text-slate-400 hover:text-white hover:bg-navy-800' }}">
+                        <i class="fa-solid fa-cloud-sun-rain w-4 text-center {{ request()->routeIs('location-weather.*') ? 'text-white' : 'text-slate-400' }}"></i>
+                        <span>Location Weather</span>
+                    </a>
+
+                    <!-- Freight News -->
+                    <a href="{{ route('freight-news.index') }}" class="flex items-center space-x-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all duration-150 {{ request()->routeIs('freight-news.*') ? 'bg-blue-600 text-white shadow-md shadow-blue-600/30' : 'text-slate-400 hover:text-white hover:bg-navy-800' }}">
+                        <i class="fa-solid fa-newspaper w-4 text-center {{ request()->routeIs('freight-news.*') ? 'text-white' : 'text-slate-400' }}"></i>
+                        <span>Freight News</span>
+                    </a>
+
                     @if(Auth::user()->isAdmin())
                     <div class="pt-4 px-3 pb-2 text-[10px] font-bold uppercase tracking-wider text-slate-400">Security & Logs</div>
 

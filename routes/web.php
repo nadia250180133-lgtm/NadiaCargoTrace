@@ -1,10 +1,13 @@
 <?php
 
-use App\Http\Controllers\AuthController;
 use App\Http\Controllers\AuditLogController;
+use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CarrierController;
+use App\Http\Controllers\CurrencyFxController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ExceptionController;
+use App\Http\Controllers\FreightNewsController;
+use App\Http\Controllers\LocationWeatherController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\ShipmentController;
@@ -61,6 +64,17 @@ Route::middleware('auth')->group(function () {
 
     // In-App Notifications
     Route::post('/notifications/mark-all-read', [NotificationController::class, 'markAllAsRead'])->name('notifications.markAllRead');
+
+    // Global Intelligence Features (Currency FX, Location Weather, Freight News)
+    Route::get('/currency-fx', [CurrencyFxController::class, 'index'])->name('currency-fx.index');
+    Route::get('/currency-fx/rates', [CurrencyFxController::class, 'rates'])->name('currency-fx.rates');
+
+    Route::get('/location-weather', [LocationWeatherController::class, 'index'])->name('location-weather.index');
+    Route::get('/location-weather/search', [LocationWeatherController::class, 'search'])->name('location-weather.search');
+    Route::get('/location-weather/forecast', [LocationWeatherController::class, 'forecast'])->name('location-weather.forecast');
+
+    Route::get('/freight-news', [FreightNewsController::class, 'index'])->name('freight-news.index');
+    Route::get('/freight-news/feed', [FreightNewsController::class, 'feed'])->name('freight-news.feed');
 
     // Rute Operasional Khusus (Admin & Operator)
     Route::middleware('role:admin,operator')->group(function () {

@@ -31,4 +31,22 @@ return [
         'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
     ],
 
+    'currency_fx' => [
+        'url' => env('CURRENCY_API_URL', 'https://open.er-api.com/v6/latest'),
+        'key' => env('CURRENCY_API_KEY'),
+        'timeout' => (int) env('CURRENCY_API_TIMEOUT', 8),
+    ],
+
+    'weather' => [
+        'forecast_url' => env('OPEN_METEO_FORECAST_URL', 'https://api.open-meteo.com/v1/forecast'),
+        'geocoding_url' => env('OPEN_METEO_GEOCODING_URL', 'https://geocoding-api.open-meteo.com/v1/search'),
+        'timeout' => (int) env('WEATHER_API_TIMEOUT', 8),
+    ],
+
+    'freight_news' => [
+        'api_key' => env('NEWS_API_KEY'),
+        'provider' => env('NEWS_API_PROVIDER', 'rss'),
+        'timeout' => (int) env('NEWS_API_TIMEOUT', 10),
+    ],
+
 ];
