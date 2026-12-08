@@ -1,0 +1,273 @@
+================================================================================
+                INSTALASI PROJECT NADIACARGOTRACE
+================================================================================
+
+Nama Proyek   : NadiaCargoTrace
+Framework     : Laravel 10.x (PHP >= 8.1)
+Repositori    : https://github.com/nadia250180133-lgtm/NadiaCargoTrace.git
+Dokumentasi   : Panduan Instalasi Lokal (XAMPP), Testing, & Deployment Hosting
+
+--------------------------------------------------------------------------------
+1. PRASYARAT SISTEM (SYSTEM REQUIREMENTS)
+--------------------------------------------------------------------------------
+Pastikan perangkat komputer Anda sudah terinstal komponen berikut:
+
+1. PHP >= 8.1 (disarankan PHP 8.1 / 8.2 melalui XAMPP)
+   Ekstensi PHP yang wajib aktif di php.ini:
+   - openssl
+   - pdo_mysql
+   - mbstring
+   - tokenizer
+   - xml
+   - ctype
+   - json
+   - curl
+   - fileinfo
+2. Composer 2.x (Dependency Manager PHP)
+   Unduh di: https://getcomposer.org/
+3. XAMPP (Apache Web Server + MySQL / MariaDB + phpMyAdmin)
+   Unduh di: https://www.apachefriends.org/
+4. Git (untuk clone repositori dari GitHub)
+   Unduh di: https://git-scm.com/
+5. Node.js & NPM (Opsional, jika ingin melakukan build asset Vite)
+6. Koneksi Internet (untuk mengunduh package Composer, asset CDN frontend,
+   dan mengakses API eksternal: Cuaca Open-Meteo, Kurs FX, & Berita RSS).
+
+--------------------------------------------------------------------------------
+2. INSTALASI LOKAL (WINDOWS / XAMPP & LINUX / MACOS)
+--------------------------------------------------------------------------------
+
+Langkah 1: Clone Repositori atau Ekstrak Source Code
+----------------------------------------------------
+Buka Terminal / Command Prompt / PowerShell, lalu arahkan ke folder htdocs XAMPP:
+
+  [Windows - XAMPP]
+  cd C:\xampp\htdocs
+  git clone https://github.com/nadia250180133-lgtm/NadiaCargoTrace.git
+  cd NadiaCargoTrace
+
+  [Linux / macOS]
+  cd /path/to/workspace
+  git clone https://github.com/nadia250180133-lgtm/NadiaCargoTrace.git
+  cd NadiaCargoTrace
+
+(Jika menggunakan file ZIP dari GitHub, ekstrak ke C:\xampp\htdocs\NadiaCargoTrace
+lalu masuk ke folder tersebut melalui terminal).
+
+
+Langkah 2: Instalasi Dependency PHP (Composer)
+----------------------------------------------
+Jalankan perintah berikut untuk mengunduh seluruh library Laravel & vendor:
+
+  composer install
+
+
+Langkah 3: Instalasi & Build Asset Frontend (Opsional)
+------------------------------------------------------
+Aplikasi sudah menggunakan Tailwind CSS, Leaflet.js, Chart.js, dan Font Awesome
+via CDN. Namun jika ingin mem-build asset Vite lokal:
+
+  npm install
+  npm run build
+
+
+Langkah 4: Membuat dan Mengatur File Konfigurasi (.env)
+-------------------------------------------------------
+Salin file template .env.example menjadi .env:
+
+  [Windows CMD / PowerShell]
+  copy .env.example .env
+
+  [Linux / macOS / Git Bash]
+  cp .env.example .env
+
+Lalu generate Application Key Laravel:
+
+  php artisan key:generate
+
+
+Langkah 5: Membuat Database MySQL
+----------------------------------
+1. Buka XAMPP Control Panel, lalu klik "Start" pada modul Apache dan MySQL.
+2. Buka browser dan akses phpMyAdmin:
+   http://localhost/phpmyadmin
+3. Klik menu "New" / "Baru", buat database baru dengan nama:
+   nadiacargotrace
+   (atau sesuaikan dengan nama database yang Anda inginkan).
+
+
+Langkah 6: Konfigurasi File .env
+--------------------------------
+Buka file .env menggunakan Visual Studio Code, lalu sesuaikan pengaturan
+aplikasi, database, dan API eksternal berikut:
+
+  APP_NAME=NadiaCargoTrace
+  APP_ENV=local
+  APP_KEY=base64:... (otomatis terisi oleh php artisan key:generate)
+  APP_DEBUG=true
+  APP_URL=http://127.0.0.1:8000
+
+  DB_CONNECTION=mysql
+  DB_HOST=127.0.0.1
+  DB_PORT=3306
+  DB_DATABASE=nadiacargotrace
+  DB_USERNAME=root
+  DB_PASSWORD=
+
+  # Konfigurasi API Eksternal NadiaCargoTrace
+  WEATHER_API_TIMEOUT=8
+  GEOCODING_USER_AGENT="NadiaCargoTrace/1.0"
+  OPEN_METEO_FORECAST_URL="https://api.open-meteo.com/v1/forecast"
+  OPEN_METEO_GEOCODING_URL="https://geocoding-api.open-meteo.com/v1/search"
+
+  # Currency FX API (Default gratis tanpa API key via open.er-api.com)
+  CURRENCY_API_URL="https://open.er-api.com/v6/latest"
+  CURRENCY_API_KEY=
+  CURRENCY_API_TIMEOUT=8
+
+  # Freight News API (Default gratis via RSS feeds; opsional isi GNews API key)
+  NEWS_API_PROVIDER=rss
+  NEWS_API_KEY=
+  NEWS_API_TIMEOUT=10
+
+
+Langkah 7: Migrasi Tabel & Seeding Data Awal
+--------------------------------------------
+Jalankan migrasi database beserta pengisian data awal (users, carriers,
+locations, 16 data shipments, items, tracking events, exceptions,
+notifications, dan audit logs):
+
+  php artisan migrate:fresh --seed
+
+(Jika database masih kosong dan baru pertama kali dijalankan, bisa juga
+menggunakan: php artisan migrate --seed).
+
+
+Langkah 8: Bersihkan Cache Konfigurasi
+--------------------------------------
+  php artisan optimize:clear
+
+
+Langkah 9: Menjalankan Aplikasi
+-------------------------------
+  php artisan serve
+  Buka di browser: http://127.0.0.1:8000
+
+--------------------------------------------------------------------------------
+3. AKUN DEMO / DEFAULT LOGIN (HASIL DATABASE SEEDER)
+--------------------------------------------------------------------------------
+Setelah menjalankan `php artisan migrate:fresh --seed`, Anda dapat login
+menggunakan akun berikut (semua password default: password):
+
+1. Role ADMIN (Akses Penuh + Audit Logs)
+   Email    : admin@cargotrace.com
+   Password : password
+
+2. Role OPERATOR (Kelola Shipment, Tracking Event, & Exception)
+   Email 1  : sarah@cargotrace.com
+   Email 2  : budi@cargotrace.com
+   Password : password
+
+3. Role CUSTOMER (Pantau Pengiriman Milik Sendiri & Export Laporan)
+   Email 1  : procurement@globalind.com
+   Email 2  : logistics@techsolutions.com
+   Password : password
+
+--------------------------------------------------------------------------------
+4. PENGUJIAN APLIKASI & REST API (SANCTUM)
+--------------------------------------------------------------------------------
+1. Menjalankan Automated Feature & Unit Test (PHPUnit):
+   php artisan test
+
+2. Contoh Pengujian REST API (Menggunakan Postman / cURL):
+   a. Login untuk mendapatkan Bearer Token:
+      Method : POST
+      URL    : http://127.0.0.1:8000/api/login
+      Body (JSON):
+      {
+          "email": "admin@cargotrace.com",
+          "password": "password"
+      }
+
+   b. Mengakses endpoint terproteksi (misal daftar shipment):
+      Method : GET
+      URL    : http://127.0.0.1:8000/api/shipments
+      Header :
+      Accept: application/json
+      Authorization: Bearer <TOKEN_DARI_LOGIN>
+
+--------------------------------------------------------------------------------
+5. PANDUAN SINGKAT DEPLOYMENT KE HOSTING (INFINITYFREE)
+--------------------------------------------------------------------------------
+Karena layanan hosting gratis seperti InfinityFree tidak menyediakan akses SSH
+untuk menjalankan `composer` atau `php artisan` secara langsung, lakukan
+persiapan di komputer lokal terlebih dahulu:
+
+1. Siapkan Dependency Produksi di Lokal:
+   composer install --no-dev --optimize-autoloader
+
+2. Export Database Lokal:
+   - Buka http://localhost/phpmyadmin
+   - Pilih database `nadiacargotrace`
+   - Klik tab "Export" -> Format SQL -> Klik "Go" untuk mengunduh file .sql.
+
+3. Buat Database di InfinityFree:
+   - Masuk ke Control Panel (cPanel/VistaPanel) InfinityFree.
+   - Buka menu "MySQL Databases", buat database baru, lalu catat:
+     DB_HOST, DB_DATABASE, DB_USERNAME, dan DB_PASSWORD.
+   - Buka phpMyAdmin di InfinityFree lalu Import file .sql hasil export tadi.
+
+4. Konfigurasi File .env untuk Produksi:
+   Siapkan file .env dengan nilai produksi (JANGAN upload APP_DEBUG=true):
+     APP_NAME=NadiaCargoTrace
+     APP_ENV=production
+     APP_KEY=<sama dengan APP_KEY lokal Anda>
+     APP_DEBUG=false
+     APP_URL=https://github.com/nadia250180133-lgtm/NadiaCargoTrace
+
+     DB_CONNECTION=mysql
+     DB_HOST=<MySQL Hostname dari InfinityFree>
+     DB_PORT=3306
+     DB_DATABASE=<Nama DB dari InfinityFree>
+     DB_USERNAME=<Username MySQL dari InfinityFree>
+     DB_PASSWORD=<Password MySQL dari InfinityFree>
+
+5. Upload File Proyek ke Hosting:
+   - Gunakan FileZilla (FTP) atau File Manager InfinityFree.
+   - Upload seluruh file & folder proyek (termasuk folder `vendor/`, file
+     `.htaccess` di root, dan file `.env` produksi) ke dalam folder `htdocs/`.
+   - Pastikan file `.htaccess` di root proyek mengarahkan request ke `public/`
+     dan memblokir akses langsung ke `.env` (sudah tersedia di repo ini).
+
+6. Cek Izin Folder (Permissions):
+   Pastikan folder `storage/` dan `bootstrap/cache/` memiliki izin tulis
+   (writable, umumnya 755 atau 775) agar Laravel dapat menulis log & cache.
+
+--------------------------------------------------------------------------------
+6. TROUBLESHOOTING
+--------------------------------------------------------------------------------
+1. Error: "No application encryption key has been specified."
+   Solusi: Pastikan file .env sudah dibuat, lalu jalankan:
+   php artisan key:generate
+
+2. Error: "SQLSTATE[HY000] [2002] No connection could be made..."
+   Solusi: Pastikan service MySQL di XAMPP sudah berstatus Running (hijau)
+   dan nilai DB_HOST, DB_PORT, DB_DATABASE, DB_USERNAME, DB_PASSWORD di .env
+   sudah sesuai.
+
+3. Error 404 Not Found saat akses via http://localhost/NadiaCargoTrace
+   Solusi: Pastikan modul Apache `mod_rewrite` aktif di httpd.conf XAMPP dan
+   file `.htaccess` berada di folder root proyek. Sebagai alternatif paling
+   praktis, jalankan dengan `php artisan serve`.
+
+4. Fitur Cuaca / Currency FX / Freight News gagal memuat data
+   Solusi:
+   - Pastikan komputer/server terhubung ke internet.
+   - Pastikan ekstensi PHP `curl` dan `openssl` aktif di php.ini.
+   - Pada beberapa jaringan/proxy lokal yang memblokir SSL, cek konfigurasi
+     CA certificate PHP (`curl.cainfo` di php.ini).
+
+5. Error Permission Denied pada folder storage/logs atau bootstrap/cache
+   Solusi: Berikan izin tulis pada folder `storage` dan `bootstrap/cache`,
+   lalu jalankan: php artisan optimize:clear
+
