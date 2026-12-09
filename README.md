@@ -7,6 +7,15 @@
 [![Chart.js](https://img.shields.io/badge/Chart.js-4.x-FF6384?style=for-the-badge&logo=chart.js&logoColor=white)](https://www.chartjs.org)
 [![Sanctum](https://img.shields.io/badge/Auth-Laravel_Sanctum-red?style=for-the-badge)](https://laravel.com/docs/10.x/sanctum)
 [![License](https://img.shields.io/badge/License-MIT-blue.svg?style=for-the-badge)](LICENSE)
+[![Live Hosting](https://img.shields.io/badge/Live_Hosting-Open_Project-0EA5E9?style=for-the-badge&logo=googlechrome&logoColor=white)](https://github.com/nadia250180133-lgtm/NadiaCargoTrace)
+
+---
+
+## 🌐 Live Hosting / Project Access
+
+Open the **NadiaCargoTrace** project directly via the hosting link below:
+
+🔗 **Hosting Link:** [https://github.com/nadia250180133-lgtm/NadiaCargoTrace](https://github.com/nadia250180133-lgtm/NadiaCargoTrace)
 
 ---
 
